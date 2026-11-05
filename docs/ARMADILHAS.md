@@ -54,6 +54,16 @@ Formato: **sintoma** → causa e o que fazer. Vale para este repo e para o `guar
   `items-index-es.json` traz o nome ES na posição do nome localizado (`ItemTuple[1]`, o mesmo campo que `hit.pt`
   devolve). Quem chama `loadIndex()` precisa chamá-lo depois da troca de língua (a tela é remontada); guardar o
   índice num módulo fora da tela prende a língua antiga. O jogo só tem espanhol **ES-ES**; vale para es-419.
+- **Link de encantamento de recurso dá "não está na lista de itens"** → recurso encantado não é `T4_PLANKS@1`: o id é
+  `T4_PLANKS_LEVEL1@1` (arma e armadura são `T4_MAIN_SWORD@1`). Nunca montar id à mão; procurar a variação no índice
+  (`variantsOf`/`pickVariant` em `shared/variants.ts`). O `_LEVEL` só sai da base quando vem antes do `@`:
+  `T1_ALCHEMY_EXTRACT_LEVEL1/2/3` são itens diferentes, não encantamentos.
+- **Tábua, poção ou comida "sem dado" em Boa, Excepcional…** → só equipamento, montaria e vara de pesca têm qualidade
+  no jogo (AODP conferido em 05/11/2026). Brasão de capa `…_BP` e ferramenta de coleta (picareta, machado, foice…) só
+  têm Normal. A página de item esconde o seletor e força Normal fora da lista de `hasQuality` (`shared/variants.ts`);
+  na dúvida, a lista mostra.
+- **Item em inglês nos parecidos** → `T8_*_PLATE_PROTOTYPE` ("Dragonknight") não tem nome em PT nem ES nem mercado;
+  `similarGroups` pula base sem nome na língua do índice.
 - **Qualidade ou "Brumas" traduzidos "certo" e diferentes do jogo** → no cliente em espanhol Excepcional é
   **Notable**, Excelente é **Sobresaliente** e Brumas é **Nieblas**. Termos oficiais e chaves em
   [glossario-es.md](glossario-es.md).
@@ -320,6 +330,9 @@ Detalhe em [`extension/README.md`](../extension/README.md) § Armadilhas.
   de propósito. Inclui `/api/hoje`, `/api/forecast/T4_BAG?city=Lymhurst` e o HTML de `/item/T4_BAG` (o `ASSETS` falso
   serve o `dist/index.html`, ou o da raiz sem build). Lista de ferramentas do MCP muda → atualizar aqui também. 502/504 da gameinfo é registrado no log, não falha o teste. O KillLog da fumaça é falso (amostra
   pequena em `fakeEnv().CORE`): perdas e guilda provam AODP, nomes e gameinfo reais, não o KillLog publicado.
+- **Teste do relógio do MCP ficou vermelho sem ninguém mexer** (05/11/2026) → a festividade falsa tinha fim fixo
+  (03/11/2026) e o `summarizeClock` compara com a hora real. Datas de fixture comparadas com "agora" são relativas a
+  `Date.now()` (`tests/mcp.test.ts`).
 - **Hook `guarda-segredo` barra teste com token falso** → usar o valor `'dummy-bot'`, que o hook aceita; não mexer
   no hook.
 

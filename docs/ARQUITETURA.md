@@ -65,6 +65,10 @@ O navegador também carrega os ícones direto de `render.albiononline.com` (com 
 - **Alertas:** `/api/alerts` e o comando do bot gravam a regra no `Hub`. O cron do core lê as regras, consulta o
   AODP em lote, e dispara push no navegador (VAPID) ou DM no Discord, respeitando o intervalo mínimo da regra.
 - **Busca de item:** no navegador, sobre o índice estático `/data/items-index.json` (gerado do ao-bin-dumps).
+- **Variações e parecidos na página de item** (05/11/2026): lógica pura em `shared/variants.ts` sobre o mesmo
+  índice (base do id, tier/encantamento, equivalência de poder, grupos de parecidos, qualidade só em equipamento);
+  telas em `src/lib/item/`. O "mesmo poder, outro preço" usa a rota já existente `/api/prices` (um lote, sem
+  rota nova); os parecidos não consultam preço.
 - **Sem login:** o dono de um alerta é o id da inscrição push do aparelho ou o id do usuário no Discord.
 
 ### Fase 2 (30/10/2026)

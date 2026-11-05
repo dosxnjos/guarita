@@ -85,7 +85,9 @@ const ITEM: ItemResponse = {
 const CLOCK: ClockResponse = {
   now: '2026-10-30T15:00:00Z',
   server: { status: 'online', message: '', checkedAt: '2026-10-30T14:59:00Z' },
-  festivities: [{ kind: 0, category: '', name: 'HALLOWEEN2026', labelPt: 'Halloween 2026', start: '2026-10-20T10:00:00Z', end: '2026-11-03T10:00:00Z' }],
+  // Datas relativas a agora: o relógio do MCP compara com a hora real, e uma data fixa venceu em 03/11/2026 (teste vermelho).
+  festivities: [{ kind: 0, category: '', name: 'HALLOWEEN2026', labelPt: 'Halloween 2026',
+    start: new Date(Date.now() - 10 * 86_400_000).toISOString(), end: new Date(Date.now() + 4 * 86_400_000).toISOString() }],
   gold: { price: 4321, at: '2026-10-30T14:00:00Z', p30: 4400, trend: 'caindo' },
   premiumSilver: 16_203_750,
   season: { name: 'Temporada 34', end: '2026-11-09T11:00:00Z', approx: true },

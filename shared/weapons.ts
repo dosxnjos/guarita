@@ -68,7 +68,19 @@ const TABLE: Record<Exclude<WeaponFamily, 'tool' | 'other'>, string[]> = {
 };
 
 const EXACT = new Map<string, WeaponFamily>();
-for (const [fam, bases] of Object.entries(TABLE)) for (const b of bases) EXACT.set(b, fam as WeaponFamily);
+/** Posição da base dentro da linha da família (arma comum primeiro, artefatos depois), para ordenar listas. */
+const RANK = new Map<string, number>();
+for (const [fam, bases] of Object.entries(TABLE)) {
+  bases.forEach((b, i) => {
+    EXACT.set(b, fam as WeaponFamily);
+    RANK.set(b, i);
+  });
+}
+
+/** Ordem da base (sem tier e encantamento) na linha da família; arma fora da tabela vai para o fim. */
+export function weaponFamilyRank(base: string): number {
+  return RANK.get(base.toUpperCase()) ?? 99;
+}
 
 // Reserva por pedaço do nome, na ordem: o mais específico primeiro (GLACIALSTAFF antes de STAFF etc.).
 const TOKENS: [RegExp, WeaponFamily][] = [

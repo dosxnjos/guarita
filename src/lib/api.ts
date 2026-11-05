@@ -1,5 +1,5 @@
 // Cliente tipado da API (contrato em shared/types.ts). Telas importam daqui, nunca fetch direto.
-import type { AlertRule, AutopsyResponse, ClockResponse, ItemResponse, PlayerDossier, PlayerSearchResponse, Quality, BookFillResponse, City, LossesResponse, GuildSummary, GuildSearchResponse, RiskQuote, GoldResponse, DataHealthResponse, Timer, TimerKind, HojeResponse, ForecastResponse } from '../../shared/types';
+import type { AlertRule, AutopsyResponse, ClockResponse, ItemResponse, PlayerDossier, PlayerSearchResponse, Quality, BookFillResponse, City, LossesResponse, GuildSummary, GuildSearchResponse, RiskQuote, GoldResponse, DataHealthResponse, Timer, TimerKind, HojeResponse, ForecastResponse, PricesResponse } from '../../shared/types';
 import { currentLocale } from './i18n/core';
 
 /** Erro da API com o status HTTP (a tela decide pelo status, ex.: 404 de inscrição que sumiu). */
@@ -64,6 +64,9 @@ export const api = {
   /** `city` null = a API escolhe a cidade com mais unidades vendidas nos últimos 14 dias (sem Black Market). */
   forecast: (id: string, city: City | null, q: Quality = 1, lang: ApiLang = 'pt') =>
     get<ForecastResponse>(`/api/forecast/${encodeURIComponent(id)}?city=${encodeURIComponent(city ?? '')}&q=${q}${langParam(lang)}`),
+  /** Preço cru de vários itens numa consulta só (todas as cidades), sem selo nem histórico. `lang` vale para o erro. */
+  prices: (ids: string[], q: Quality = 1, lang: ApiLang = currentLocale()) =>
+    get<PricesResponse>(`/api/prices?ids=${ids.map((i) => encodeURIComponent(i)).join(',')}&q=${q}${langParam(lang)}`),
 };
 
 /** Língua dos textos que a API devolve (contrato em shared/lang.ts). */

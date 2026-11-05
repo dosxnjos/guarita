@@ -19,6 +19,13 @@ export function indexUrl(locale: Locale = getLocale()): string {
 }
 
 const memo = new Map<string, Promise<ItemsIndex>>();
+/** Índices já carregados (por URL), para quem precisa dele no mesmo quadro, sem esperar a promessa. */
+const ready = new Map<string, ItemsIndex>();
+
+/** Índice da língua se já carregou nesta aba; null se ainda não (aí use loadIndex). */
+export function peekIndex(locale: Locale = getLocale()): ItemsIndex | null {
+  return ready.get(indexUrl(locale)) ?? null;
+}
 
 function valid(x: unknown): x is ItemsIndex {
   const o = x as ItemsIndex | null;
@@ -91,6 +98,7 @@ export async function loadIndex(locale: Locale = getLocale()): Promise<ItemsInde
   if (!p) {
     p = load(url, locale).then(
       (index) => {
+        ready.set(url, index);
         warmLater(index);
         return index;
       },

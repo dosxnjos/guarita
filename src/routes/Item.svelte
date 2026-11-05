@@ -1,9 +1,14 @@
 <script lang="ts">
   // Página de item (/item/:id?q=1..5): preço por cidade com idade, selo e veredito; faixa; 30 dias; livro; flips.
+  // Troca de tier/encantamento, "mesmo poder, outro preço" e itens parecidos: src/lib/item/ (lógica em shared/variants.ts).
   import { untrack } from 'svelte';
   import type { ItemResponse, Quality } from '../../shared/types';
-  import { itemName, tierLabel } from '../../shared/items';
-  import { loadIndex } from '../lib/itemsClient';
+  import { itemName, tierLabel, type ItemsIndex } from '../../shared/items';
+  import { hasQuality, variantsOf } from '../../shared/variants';
+  import VariantPicker from '../lib/item/VariantPicker.svelte';
+  import SamePower from '../lib/item/SamePower.svelte';
+  import SimilarItems from '../lib/item/SimilarItems.svelte';
+  import { loadIndex, peekIndex } from '../lib/itemsClient';
   import { api } from '../lib/api';
   import { go } from '../lib/router';
   import {
@@ -41,6 +46,9 @@
   let meta = $state<{ pt: string; en: string; tier: number; ench: number } | null>(null);
   /** true quando o índice carregou e o id não está nele (link quebrado ou digitado errado). */
   let unknown = $state(false);
+  /** Índice de itens (para as variações e os parecidos); null até carregar. */
+  // Já carregado nesta aba (veio da busca): no mesmo quadro, sem a página pular quando o seletor aparece.
+  let index = $state.raw<ItemsIndex | null>(peekIndex());
   $effect(() => {
     const cur = id;
     const t = tierFromId(cur);
@@ -48,6 +56,7 @@
     meta = { pt: cur, en: '', tier: t.tier, ench: t.ench };
     loadIndex()
       .then((idx) => {
+        index = idx;
         if (cur !== id) return;
         const tuple = idx.items.find((x) => x[0] === cur);
         unknown = !tuple;
@@ -74,20 +83,27 @@
     }
   }
 
-  // Trocar de item pela busca reaproveita esta tela: zera o resultado e relê a qualidade da URL.
+  // Trocar de item (busca, tier, encantamento, parecidos) reaproveita esta tela: zera o resultado e relê a qualidade
+  // da URL. Item sem qualidade no jogo (recurso, poção, comida…) fica sempre em Normal e sem `?q=` na URL.
   let lastId = '';
   $effect.pre(() => {
     const itemId = id;
     if (itemId === lastId) return;
     const first = lastId === '';
     lastId = itemId;
-    if (!first) {
-      untrack(() => {
+    untrack(() => {
+      if (!first) {
         data = null;
         quality = parseQuality(new URLSearchParams(location.search).get('q'));
-      });
-    }
+      }
+      if (itemId && !hasQuality(itemId) && (quality !== 1 || new URLSearchParams(location.search).has('q'))) {
+        quality = 1;
+        history.replaceState(history.state, '', href(`/item/${encodeURIComponent(itemId).replace(/%40/g, '@')}`));
+      }
+    });
   });
+  const withQuality = $derived(hasQuality(id));
+  const variants = $derived(index ? variantsOf(index, id) : []);
 
   $effect(() => {
     const itemId = id;
@@ -152,11 +168,14 @@
   </header>
 
   <div class="row item-tools">
-    <div class="seg" role="group" aria-label={tx('Qualidade', 'Calidad')}>
-      {#each QUALITIES as q}
-        <button type="button" aria-pressed={quality === q} onclick={() => setQuality(q)}>{qn(q)}</button>
-      {/each}
-    </div>
+    <VariantPicker {id} {quality} {variants} pending={!index} />
+    {#if withQuality}
+      <div class="seg" role="group" aria-label={tx('Qualidade', 'Calidad')}>
+        {#each QUALITIES as q}
+          <button type="button" aria-pressed={quality === q} onclick={() => setQuality(q)}>{qn(q)}</button>
+        {/each}
+      </div>
+    {/if}
     <span class="spacer"></span>
     <a class="btn primary" href={alertHref} onclick={go}>{tx('Criar alerta', 'Crear alerta')}</a>
   </div>
@@ -194,11 +213,18 @@
       <div class="card empty-state" style="margin-top:16px">
         <h2 style="margin-top:0">{tx('Ninguém escaneou este item recentemente', 'Nadie ha escaneado este objeto recientemente')}</h2>
         <p class="muted">{tx(
-          `Os preços vêm de jogadores que rodam o cliente do Albion Online Data Project e abrem o mercado no jogo. Se ninguém abriu este item (${qn(quality).toLowerCase()}) nas últimas horas, não há preço para mostrar.`,
-          `Los precios vienen de jugadores que usan el cliente del Albion Online Data Project y abren el mercado en el juego. Si nadie abrió este objeto (${qn(quality).toLowerCase()}) en las últimas horas, no hay precio para mostrar.`,
+          `Os preços vêm de jogadores que rodam o cliente do Albion Online Data Project e abrem o mercado no jogo. Se ninguém abriu este item${withQuality ? ` (${qn(quality).toLowerCase()})` : ''} nas últimas horas, não há preço para mostrar.`,
+          `Los precios vienen de jugadores que usan el cliente del Albion Online Data Project y abren el mercado en el juego. Si nadie abrió este objeto${withQuality ? ` (${qn(quality).toLowerCase()})` : ''} en las últimas horas, no hay precio para mostrar.`,
         )}</p>
-        <p class="muted">{tx('Tente outra qualidade ou crie um alerta: ele avisa quando aparecer preço.', 'Prueba otra calidad o crea una alerta: te avisa cuando aparezca un precio.')}</p>
+        {#if withQuality}
+          <p class="muted">{tx('Tente outra qualidade ou crie um alerta: ele avisa quando aparecer preço.', 'Prueba otra calidad o crea una alerta: te avisa cuando aparezca un precio.')}</p>
+        {:else if variants.length > 1}
+          <p class="muted">{tx('Tente outro tier ou encantamento, ou crie um alerta: ele avisa quando aparecer preço.', 'Prueba otro tier o encantamiento, o crea una alerta: te avisa cuando aparezca un precio.')}</p>
+        {:else}
+          <p class="muted">{tx('Crie um alerta: ele avisa quando aparecer preço.', 'Crea una alerta: te avisa cuando aparezca un precio.')}</p>
+        {/if}
       </div>
+      <SamePower {id} {quality} {variants} {index} />
     {:else}
       {#if best}
         <div class="callout {best.reliable ? 'good' : 'warn'} best">
@@ -257,6 +283,8 @@
         <p class="small muted">Toque no selo para ver os motivos. Idade: <span class="age fresh" aria-hidden="true"></span> até 1 h · <span class="age stale" aria-hidden="true"></span> até 6 h · <span class="age" aria-hidden="true"></span> mais velho.</p>
       {/if}
 
+      <SamePower {id} {quality} {variants} {index} />
+
       {#if data.p25 !== null && data.p75 !== null}
         <h2>{tx('Faixa dos últimos dias', 'Rango de los últimos días')}</h2>
         <div class="card">
@@ -304,6 +332,9 @@
       </div>
     </div>
   {/if}
+
+  <!-- Só depois do preço (ou do erro): embaixo do esqueleto, seria empurrado para baixo quando o preço chega. -->
+  {#if !(loading && !data)}<SimilarItems {id} {quality} {index} />{/if}
 </section>
 
 <style>
