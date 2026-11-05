@@ -14,7 +14,7 @@ Site: <https://guarita.pages.dev> · Isso é permitido? <https://guarita.pages.d
 | Recurso | O que faz |
 | --- | --- |
 | **Mercado** | Busca de item em português (aceita "t4.1 bolsa", nome em inglês ou id). Preço por cidade e qualidade, com a idade de cada preço. |
-| **Variações e parecidos** | Na página do item: troca de tier e encantamento num clique, "mesmo poder, outro preço" (no equipamento, 4.4, 5.3, 6.2, 7.1 e 8.0 têm o mesmo poder base; a tela mostra o mais barato visto de cada um) e itens parecidos (a mesma família de arma, outras peças do mesmo material, o resto do conjunto, matéria-prima e refinado). O seletor de qualidade só aparece em item que tem qualidade no jogo. |
+| **Variações e parecidos** | Na página do item: busca de outro item no topo, troca de tier e encantamento num clique, "mesmo poder, outro preço" (no equipamento, 4.4, 5.3, 6.2, 7.1 e 8.0 têm o mesmo poder base; a tela mostra o mais barato visto de cada um) e itens parecidos (a mesma família de arma, outras peças do mesmo material, o resto do conjunto, matéria-prima e refinado). O seletor de qualidade só aparece em item que tem qualidade no jogo. |
 | **Selo de confiança** | Nota de 0 a 100 que diz quanto dá para confiar no preço: idade, profundidade do livro de ofertas, desvio da mediana de 7 dias, volume. |
 | **Veredito** | "barato", "normal" ou "caro" comparado com a faixa dos últimos dias (abaixo do 1º quartil, acima do 3º). |
 | **Livro de ofertas** | Quanto custa de verdade comprar ou vender N unidades, nível por nível. |

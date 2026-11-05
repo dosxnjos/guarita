@@ -8,6 +8,7 @@
   import VariantPicker from '../lib/item/VariantPicker.svelte';
   import SamePower from '../lib/item/SamePower.svelte';
   import SimilarItems from '../lib/item/SimilarItems.svelte';
+  import SearchBox from '../lib/ui/SearchBox.svelte';
   import { loadIndex, peekIndex } from '../lib/itemsClient';
   import { api } from '../lib/api';
   import { go } from '../lib/router';
@@ -154,7 +155,13 @@
 <svelte:head><title>{title} · Guarita</title></svelte:head>
 
 <section class="page">
-  <p class="small" style="margin:0 0 10px"><a href={href('/')} onclick={go}>{tx('← Mercado', '← Mercado')}</a></p>
+  <!-- Busca no topo: trocar de item sem voltar ao Mercado (a tela é reaproveitada, ver $effect.pre). -->
+  <div class="item-top">
+    <p class="small" style="margin:0"><a href={href('/')} onclick={go}>{tx('← Mercado', '← Mercado')}</a></p>
+    <div class="item-search">
+      <SearchBox size="sm" label={tx('Buscar outro item', 'Buscar otro objeto')} placeholder={tx('Buscar outro item (ex.: bolsa T5.1)', 'Buscar otro objeto (ej.: bolsa T5.1)')} limit={6} />
+    </div>
+  </div>
 
   <header class="item-head">
     <ItemIcon {id} {quality} size={72} alt="" eager />
@@ -338,6 +345,8 @@
 </section>
 
 <style>
+  .item-top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin: 0 0 12px; }
+  .item-search { flex: 1 1 260px; max-width: 380px; }
   .item-head { display: flex; gap: 14px; align-items: center; }
   .item-title { min-width: 0; }
   .item-title h1 { margin: 0 0 4px; overflow-wrap: anywhere; }
