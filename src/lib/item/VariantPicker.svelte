@@ -5,7 +5,7 @@
   // Enquanto o índice carrega (`pending`), reserva o espaço com opções invisíveis estimadas pelo id, para a página não
   // pular quando o seletor aparece.
   import type { Quality } from '../../../shared/types';
-  import { findVariant, pickVariant, type Variant } from '../../../shared/variants';
+  import { findVariant, itemBase, pickVariant, type Variant } from '../../../shared/variants';
   import { tierFromId } from '../format';
   import { tx } from '../i18n/index.svelte';
   import { go } from '../router';
@@ -23,10 +23,14 @@
   const enchName = (n: number) => (n ? tx(`encantamento ${n}`, `encantamiento ${n}`) : tx('sem encantamento', 'sin encantamiento'));
 
   // Estimativa para o espaço reservado: item com tier 4+ costuma ir do T4 ao T8 com .0 a .4; abaixo disso, T1 a T8.
+  // Montaria, ferramenta de coleta, móvel, diário, tomo e contrato não têm encantamento: sem a segunda linha.
   const guess = $derived.by(() => {
     const t = tierFromId(id);
     if (!t.tier) return null;
-    return t.tier >= 4 ? { tiers: [4, 5, 6, 7, 8], enchs: [0, 1, 2, 3, 4] } : { tiers: [1, 2, 3, 4, 5, 6, 7, 8], enchs: [] };
+    const noEnch = /^(MOUNT|2H_TOOL_|FURNITUREITEM|JOURNAL|SKILLBOOK|LABOURER)/.test(itemBase(id));
+    return t.tier >= 4
+      ? { tiers: [4, 5, 6, 7, 8], enchs: noEnch ? [] : [0, 1, 2, 3, 4] }
+      : { tiers: [1, 2, 3, 4, 5, 6, 7, 8], enchs: [] };
   });
 </script>
 
