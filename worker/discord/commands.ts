@@ -292,8 +292,8 @@ export const COMMANDS: CommandDef[] = [
       {
         type: OPT.SUB_COMMAND_GROUP,
         name: 'feed',
-        description: 'Liga ou desliga o killfeed deste servidor (exige Gerenciar Servidor)',
-        description_localizations: es('Activa o desactiva el killfeed de este servidor (requiere Gestionar servidor)'),
+        description: 'Liga, desliga ou apaga o killfeed deste servidor (exige Gerenciar Servidor)',
+        description_localizations: es('Activa, desactiva o borra el killfeed de este servidor (requiere Gestionar servidor)'),
         options: [
           {
             type: OPT.SUB_COMMAND,
@@ -308,6 +308,13 @@ export const COMMANDS: CommandDef[] = [
             name_localizations: es('desactivar'),
             description: 'Pausa o killfeed sem apagar a configuração',
             description_localizations: es('Pausa el killfeed sin borrar la configuración'),
+          },
+          {
+            type: OPT.SUB_COMMAND,
+            name: 'apagar',
+            name_localizations: es('borrar'),
+            description: 'Tira o killfeed deste servidor de vez (para voltar, configure de novo)',
+            description_localizations: es('Quita el killfeed de este servidor por completo (para volver, configúralo otra vez)'),
           },
         ],
       },

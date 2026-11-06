@@ -101,6 +101,15 @@ export async function setGuildFeedEnabled(env: Env, feed: GuildFeed, enabled: bo
   return data as GuildFeed;
 }
 
+/** Apaga o feed do servidor no Hub. false quando o Hub já não o tinha (404: outra pessoa apagou antes). */
+export async function deleteGuildFeed(env: Env, feed: GuildFeed): Promise<boolean> {
+  const path = `/guild-feeds/${encodeURIComponent(feed.id)}?guild=${encodeURIComponent(feed.guildIdDiscord)}`;
+  const { status } = await hubCall(env, path, { method: 'DELETE' });
+  if (status === 404) return false;
+  if (status !== 200) throw new Error(`hub: falha ao apagar o feed (${status})`);
+  return true;
+}
+
 /** Erro com texto pronto para o usuário (o interactions.ts converte em UserError); `es` é o mesmo texto em espanhol. */
 export class FeedError extends Error {
   constructor(

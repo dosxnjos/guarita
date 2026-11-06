@@ -729,7 +729,7 @@ export function renderHelp(loc: Locale = 'pt'): MessageData {
             name: `${c('guilda')} configurar · feed · resumen`,
             value:
               'Killfeed del gremio en un canal (asesinatos y muertes del killboard, con minutos de retraso), botón “Pedir regear” en las muertes ' +
-              'y resumen de los últimos días. Configurar y activar/desactivar requieren Gestionar servidor.',
+              'y resumen de los últimos días. Configurar, activar, desactivar y borrar requieren Gestionar servidor.',
           },
           { name: '¿Esto está permitido?', value: `Mira cómo Guarita respeta los Términos del juego: ${permitido}` },
         ],
@@ -756,7 +756,7 @@ export function renderHelp(loc: Locale = 'pt'): MessageData {
           name: '/guilda configurar · feed · resumo',
           value:
             'Killfeed da guilda num canal (kills e mortes do killboard, com minutos de atraso), botão “Pedir regear” nas mortes ' +
-            'e resumo dos últimos dias. Configurar e ligar/desligar exigem Gerenciar Servidor.',
+            'e resumo dos últimos dias. Configurar, ligar, desligar e apagar exigem Gerenciar Servidor.',
         },
         { name: 'Isso é permitido?', value: `Veja como a Guarita respeita os Termos do jogo: ${permitido}` },
       ],
@@ -967,11 +967,13 @@ export function renderFeedConfigured(guild: { name: string; alliance: string }, 
         `Guilda **${esc(guild.name)}**${guild.alliance ? ` (aliança ${esc(guild.alliance)})` : ''} no canal <#${channelId}>.\n\n` +
           'A coleta roda a cada 5 minutos, com o atraso do próprio killboard, e guarda uma amostra das mortes do Americas: ' +
           'nem toda luta da guilda aparece. Em rodadas cheias, parte dos eventos vira um resumo “+N eventos” para não lotar o canal.\n\n' +
-          'Para pausar: `/guilda feed desligar`. Para trocar de guilda ou de canal, use `/guilda configurar` de novo.',
+          'Para pausar: `/guilda feed desligar`. Para tirar de vez: `/guilda feed apagar`. ' +
+          'Para trocar de guilda ou de canal, use `/guilda configurar` de novo.',
         `Gremio **${esc(guild.name)}**${guild.alliance ? ` (alianza ${esc(guild.alliance)})` : ''} en el canal <#${channelId}>.\n\n` +
           'La recopilación corre cada 5 minutos, con el retraso del propio killboard, y guarda una muestra de las muertes de Americas: ' +
           'no aparecen todos los combates del gremio. En rondas con mucho movimiento, parte de los eventos se resume como “+N eventos” para no llenar el canal.\n\n' +
-          `Para pausar: \`${commandName('guilda feed desligar', loc)}\`. Para cambiar de gremio o de canal, usa \`${commandName('guilda configurar', loc)}\` otra vez.`,
+          `Para pausar: \`${commandName('guilda feed desligar', loc)}\`. Para quitarlo por completo: \`${commandName('guilda feed apagar', loc)}\`. ` +
+          `Para cambiar de gremio o de canal, usa \`${commandName('guilda configurar', loc)}\` otra vez.`,
       ),
     },
     { ephemeral: true, loc },
@@ -987,6 +989,18 @@ export function renderFeedToggled(guildName: string, channelId: string, enabled:
           `Killfeed da guilda **${esc(guildName)}** desligado. Para voltar: \`/guilda feed ligar\`.`,
           `Killfeed del gremio **${esc(guildName)}** desactivado. Para reactivarlo: \`${commandName('guilda feed ligar', loc)}\`.`,
         ),
+  );
+}
+
+export function renderFeedDeleted(guildName: string, channelId: string, loc: Locale = 'pt'): MessageData {
+  return notice(
+    tx(
+      loc,
+      `Killfeed da guilda **${esc(guildName)}** apagado: <#${channelId}> não recebe mais kills e mortes. ` +
+        'Para acompanhar uma guilda de novo: `/guilda configurar`.',
+      `Killfeed del gremio **${esc(guildName)}** borrado: <#${channelId}> ya no recibe asesinatos ni muertes. ` +
+        `Para seguir un gremio otra vez: \`${commandName('guilda configurar', loc)}\`.`,
+    ),
   );
 }
 

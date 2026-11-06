@@ -29,6 +29,7 @@ import {
   type GuildFeed,
 } from '../worker/discord/guild';
 import { renderGuildSummary, renderLosses, peakHours, fmtDay } from '../worker/discord/render';
+import { commandName } from '../worker/discord/commands';
 import { _resetGameinfoMemory } from '../worker/lib/gameinfo';
 
 // ---------- utilidades ----------
@@ -45,7 +46,7 @@ function makeCtx() {
 }
 
 /** Hub falso só com /guild-feeds (mesmas respostas do guarita-core/src/guildFeeds.ts). */
-function fakeHub(initial: GuildFeed | null = null, saveStatus = 201) {
+function fakeHub(initial: GuildFeed | null = null, saveStatus = 201, deleteStatus = 200) {
   const state = { feed: initial, calls: [] as { method: string; path: string; body: any }[] };
   const stub = {
     fetch: vi.fn(async (url: string, init?: RequestInit) => {
@@ -64,6 +65,12 @@ function fakeHub(initial: GuildFeed | null = null, saveStatus = 201) {
       if (u.pathname.startsWith('/guild-feeds/') && method === 'PATCH' && state.feed) {
         state.feed = { ...state.feed, enabled: body.enabled, lastError: body.enabled ? null : state.feed.lastError };
         return Response.json(state.feed);
+      }
+      if (u.pathname.startsWith('/guild-feeds/') && method === 'DELETE') {
+        const ok = state.feed && u.pathname === `/guild-feeds/${state.feed.id}` && u.searchParams.get('guild') === state.feed.guildIdDiscord;
+        if (!ok || deleteStatus === 404) return Response.json({ error: 'feed não encontrado' }, { status: 404 });
+        state.feed = null;
+        return Response.json({ ok: true });
       }
       return Response.json({ error: 'rota não encontrada' }, { status: 404 });
     }),
@@ -135,7 +142,7 @@ function configurar(nome: string, extra: Partial<Interaction> = {}): Interaction
   const options = [{ name: 'configurar', type: 1, options: [{ name: 'nome', type: 3, value: nome }, { name: 'canal', type: 7, value: CH }] }];
   return guilda(options, { ...extra, data: { name: 'guilda', options, resolved: { channels: { [CH]: { id: CH, type: 0 } } } } });
 }
-const feedCmd = (estado: 'ligar' | 'desligar') => guilda([{ name: 'feed', type: 2, options: [{ name: estado, type: 1, options: [] }] }]);
+const feedCmd = (estado: 'ligar' | 'desligar' | 'apagar') => guilda([{ name: 'feed', type: 2, options: [{ name: estado, type: 1, options: [] }] }]);
 const webhookPatch = (calls: Call[]) => calls.find((c) => c.url.includes('/webhooks/') && c.method === 'PATCH');
 
 beforeEach(() => {
@@ -290,6 +297,47 @@ describe('/guilda feed e resumo', () => {
     r = await dispatch(feedCmd('ligar'), env(hub), makeCtx().ctx);
     expect((r.data as { content: string }).content).toMatch(/ligado em/);
     expect(calls.some((c) => c.url.endsWith(`/channels/${CH}/messages`))).toBe(true);
+  });
+  it('apagar tira o feed do Hub, sem postar no canal, e o resumo deixa de achar a guilda', async () => {
+    const calls = mockFetch();
+    const hub = fakeHub(feedOf({ guildName: 'Monkey Leaders' }));
+    const r = await dispatch(feedCmd('apagar'), env(hub), makeCtx().ctx);
+    const content = (r.data as { content: string; flags?: number }).content;
+    expect(content).toMatch(/Monkey Leaders\*\* apagado/);
+    expect(content).toContain(`<#${CH}>`);
+    expect(hub.state.calls.find((c) => c.method === 'DELETE')?.path).toBe(`/guild-feeds/feed1?guild=${GID}`);
+    expect(hub.state.feed).toBeNull();
+    expect(calls.some((c) => c.url.includes('/channels/'))).toBe(false);
+    // De novo: já não há feed, explica em vez de dar erro genérico.
+    const again = await dispatch(feedCmd('apagar'), env(hub), makeCtx().ctx);
+    expect((again.data as { content: string }).content).toMatch(/não tem killfeed configurado/);
+    expect(hub.state.calls.filter((c) => c.method === 'DELETE')).toHaveLength(1);
+  });
+  it('apagar exige Gerenciar Servidor e não chama o Hub', async () => {
+    mockFetch();
+    const hub = fakeHub(feedOf());
+    const i = feedCmd('apagar');
+    i.member = { ...i.member!, permissions: '0' };
+    const r = await dispatch(i, env(hub), makeCtx().ctx);
+    expect((r.data as { content: string }).content).toMatch(/Gerenciar Servidor/);
+    expect(hub.state.calls).toHaveLength(0);
+    expect(hub.state.feed).not.toBeNull();
+  });
+  it('apagar quando o Hub já não tem o feed (404 entre a leitura e o DELETE) explica sem erro', async () => {
+    mockFetch();
+    // GET devolve o feed, mas o DELETE cai no 404 do Hub (outra pessoa apagou no meio).
+    const hub = fakeHub(feedOf(), 201, 404);
+    const r = await dispatch(feedCmd('apagar'), env(hub), makeCtx().ctx);
+    expect((r.data as { content: string }).content).toMatch(/não tem killfeed configurado/);
+  });
+  it('apagar em espanhol: nome do comando e texto', async () => {
+    mockFetch();
+    const hub = fakeHub(feedOf());
+    const i = { ...feedCmd('apagar'), locale: 'es-ES' } as Interaction;
+    const r = await dispatch(i, env(hub), makeCtx().ctx);
+    expect((r.data as { content: string }).content).toMatch(/borrado/);
+    expect((r.data as { content: string }).content).toMatch(/\/gremio configurar/);
+    expect(commandName('guilda feed apagar', 'es')).toBe('/gremio feed borrar');
   });
   it('resumo usa a guilda configurada e avisa que o cron desligou o feed', async () => {
     const calls = mockFetch();

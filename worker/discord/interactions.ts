@@ -33,6 +33,7 @@ import {
   disabledRegearComponents,
   botDelete,
   botPostMessage,
+  deleteGuildFeed,
   feedWarning,
   findAlbionGuild,
   getGuildFeed,
@@ -57,6 +58,7 @@ import {
   renderClock,
   renderDossier,
   renderFeedConfigured,
+  renderFeedDeleted,
   renderFeedToggled,
   renderFeedWelcome,
   renderGuildChoices,
@@ -655,6 +657,28 @@ async function guildCommand(
         true,
       );
     }
+    case 'feed apagar': {
+      requireManage(i, loc);
+      return fastOrDeferred(
+        i,
+        ctx,
+        async () => {
+          const feed: GuildFeed | null = await getGuildFeed(env, guildId);
+          // 404 do Hub: alguém apagou entre a leitura e o DELETE; para quem pediu, é o mesmo que não ter feed.
+          if (!feed || !(await deleteGuildFeed(env, feed))) {
+            throw new UserError(
+              tx(
+                loc,
+                'Este servidor não tem killfeed configurado. Para criar um, use /guilda configurar.',
+                `Este servidor no tiene un killfeed configurado. Para crear uno, usa ${configurar}.`,
+              ),
+            );
+          }
+          return renderFeedDeleted(feed.guildName, feed.channelId, loc);
+        },
+        true,
+      );
+    }
     case 'resumo': {
       const typed = guildNameOpt(opt<string>(opts, 'nome'), false, loc);
       return deferred(i, ctx, async () => {
@@ -675,8 +699,9 @@ async function guildCommand(
       throw new UserError(
         tx(
           loc,
-          'Use /guilda configurar, /guilda feed ligar, /guilda feed desligar ou /guilda resumo.',
-          `Usa ${configurar}, ${commandName('guilda feed ligar', loc)}, ${commandName('guilda feed desligar', loc)} o ${commandName('guilda resumo', loc)}.`,
+          'Use /guilda configurar, /guilda feed ligar, /guilda feed desligar, /guilda feed apagar ou /guilda resumo.',
+          `Usa ${configurar}, ${commandName('guilda feed ligar', loc)}, ${commandName('guilda feed desligar', loc)}, ` +
+            `${commandName('guilda feed apagar', loc)} o ${commandName('guilda resumo', loc)}.`,
         ),
       );
   }

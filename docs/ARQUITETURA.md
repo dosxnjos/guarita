@@ -77,7 +77,8 @@ O navegador também carrega os ícones direto de `render.albiononline.com` (com 
   `KillLog` pelo `CORE` (`/losses?days=`, `/guild/:name/summary?detail=1`), precificam num lote do AODP e completam a
   guilda pela gameinfo. Nome do item recortado do texto de `names/t*.json` (sem `JSON.parse` do arquivo).
 - **Killfeed da guilda** (core: `src/feed.ts`, `src/guildFeeds.ts`; Pages: `worker/discord/guild.ts`): `/guilda
-  configurar` grava o feed no Hub (`guild_feeds`); o cron do killboard, depois de gravar no KillLog, pede ao Hub só
+  configurar` grava o feed no Hub (`guild_feeds`), `/guilda feed desligar` pausa e `/guilda feed apagar` remove a
+  linha; o cron do killboard, depois de gravar no KillLog, pede ao Hub só
   os feeds das guildas do lote (`POST /guild-feeds/match`), casa os eventos novos com eles e posta no canal (até 10 mensagens por execução, 4 por feed; o resto vira "+N eventos").
   Histórico do killboard com atraso de minutos, nunca aviso de inimigo por perto.
 - **Novato** (`/arriscar` + `POST /api/risk`, `/golpes`, `/glossario`): dados estáticos em `shared/zones.ts`,

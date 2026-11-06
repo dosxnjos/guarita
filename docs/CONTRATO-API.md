@@ -214,8 +214,9 @@ Comandos: `preco`, `relogio`, `dossie`, `morte`, `alerta`, `perdas`, `guilda`, `
 (`scripts/register-commands.mjs`). Fase 2:
 
 - `/perdas dias:1|7`: os 10 itens mais perdidos, preço unitário, valor perdido e o tamanho da amostra.
-- `/guilda configurar nome canal` (Gerenciar Servidor ou administrador; só em servidor), `/guilda feed ligar|desligar`,
-  `/guilda resumo [nome]`. Um feed por servidor do Discord: configurar de novo substitui.
+- `/guilda configurar nome canal` (Gerenciar Servidor ou administrador; só em servidor), `/guilda feed ligar|desligar|apagar`,
+  `/guilda resumo [nome]`. Um feed por servidor do Discord: configurar de novo substitui. `desligar` pausa e guarda a
+  configuração; `apagar` (ES `/gremio feed borrar`, desde 06/11/2026) tira o feed do Hub (`DELETE /guild-feeds/:id?guild=`).
 - Botão "Pedir regear" no killfeed: `custom_id = regear:<eventId>:<victimId>` (formato combinado entre core e Pages).
   Busca o evento em `/events/{id}` da gameinfo, precifica num lote do AODP e posta o pedido no canal. Pagamento e
   aprovação ficam com a guilda; a Guarita não mexe em prata.
